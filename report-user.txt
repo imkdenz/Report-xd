@@ -1,0 +1,164 @@
+local player = game.Players.LocalPlayer
+local gui = Instance.new("ScreenGui")
+gui.Name = "ReportHackerKdenz"
+gui.Parent = player.PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 400, 0, 300)
+frame.Position = UDim2.new(0.5, -200, 0.5, -150)
+frame.BackgroundColor3 = Color3.fromRGB(60, 60, 70)
+frame.BackgroundTransparency = 0.15
+frame.BorderSizePixel = 0
+frame.Parent = gui
+
+local imageLabel = Instance.new("ImageLabel")
+imageLabel.Size = UDim2.new(1, 0, 1, 0)
+imageLabel.Position = UDim2.new(0, 0, 0, 0)
+imageLabel.BackgroundTransparency = 1
+imageLabel.Image = "https://i.redd.it/which-one-of-these-is-the-best-one-shadow-moon-shots-v0-s0b3x0iaqb3c1.jpg?width=1920&format=pjpg&auto=webp&s=a73edd9e10c842213fd525e3074463b9c29edbee"
+imageLabel.ScaleType = Enum.ScaleType.Fit
+imageLabel.Parent = frame
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 40)
+title.Position = UDim2.new(0, 0, 0, 0)
+title.Text = "Report Hacker | Kdenz"
+title.TextColor3 = Color3.fromRGB(200, 200, 210)
+title.BackgroundTransparency = 1
+title.Font = Enum.Font.GothamBold
+title.TextSize = 18
+title.Parent = frame
+
+local closeBtn = Instance.new("TextButton")
+closeBtn.Size = UDim2.new(0, 30, 0, 30)
+closeBtn.Position = UDim2.new(1, -35, 0, 5)
+closeBtn.Text = "X"
+closeBtn.TextColor3 = Color3.fromRGB(200, 200, 210)
+closeBtn.BackgroundColor3 = Color3.fromRGB(50, 50, 60)
+closeBtn.Font = Enum.Font.GothamBold
+closeBtn.TextSize = 16
+closeBtn.BorderSizePixel = 0
+closeBtn.Parent = frame
+closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
+
+-- Drag functionality (title bar drag)
+local dragging = false
+local dragStart, frameStart
+
+title.InputBegan:Connect(function(input)
+if input.UserInputType == Enum.UserInputType.MouseButton1 then
+dragging = true
+dragStart = input.Position
+frameStart = frame.Position
+input.Changed:Connect(function()
+if input.UserInputState == Enum.UserInputState.End then
+dragging = false
+end
+end)
+end
+end)
+
+game:GetService("UserInputService").InputChanged:Connect(function(input)
+if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+local delta = input.Position - dragStart
+frame.Position = UDim2.new(frameStart.X.Scale, frameStart.X.Offset + delta.X, frameStart.Y.Scale, frameStart.Y.Offset + delta.Y)
+end
+end)
+
+local function createButton(text, yPos, callback)
+local btn = Instance.new("TextButton")
+btn.Size = UDim2.new(0.9, 0, 0, 35)
+btn.Position = UDim2.new(0.05, 0, 0, yPos)
+btn.Text = text
+btn.TextColor3 = Color3.fromRGB(220, 220, 230)
+btn.BackgroundColor3 = Color3.fromRGB(45, 45, 55)
+btn.BackgroundTransparency = 0.3
+btn.Font = Enum.Font.Gotham
+btn.TextSize = 14
+btn.BorderSizePixel = 0
+btn.Parent = frame
+btn.MouseButton1Click:Connect(callback)
+return btn
+end
+
+local function sendReport(targetName, exploitType)
+local args = {
+[1] = targetName,
+[2] = exploitType,
+[3] = "Reported via Kdenz script",
+[4] = player.Name
+}
+local remote = game:GetService("ReplicatedStorage"):FindFirstChild("ReportEvent")
+if remote then
+remote:FireServer(unpack(args))
+end
+print(string.format("[Kdenz] Reported %s for %s", targetName, exploitType))
+local notif = Instance.new("TextLabel")
+notif.Size = UDim2.new(0.8, 0, 0, 30)
+notif.Position = UDim2.new(0.1, 0, 0, 70)
+notif.Text = "Reported " .. targetName .. " (" .. exploitType .. ")"
+notif.TextColor3 = Color3.fromRGB(180, 255, 180)
+notif.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+notif.BackgroundTransparency = 0.5
+notif.Font = Enum.Font.Gotham
+notif.TextSize = 13
+notif.Parent = frame
+game:GetService("Debris"):AddItem(notif, 2)
+end
+
+local function getClosestPlayer()
+local closest, dist = nil, math.huge
+local char = player.Character
+if not char or not char:FindFirstChild("HumanoidRootPart") then return nil end
+local root = char.HumanoidRootPart
+for _, plr in ipairs(game.Players:GetPlayers()) do
+if plr ~= player then
+local pChar = plr.Character
+if pChar and pChar:FindFirstChild("HumanoidRootPart") then
+local d = (root.Position - pChar.HumanoidRootPart.Position).Magnitude
+if d < dist then
+dist = d
+closest = plr
+end
+end
+end
+end
+return closest
+end
+
+createButton("Report Fly/Speed Hack", 50, function()
+local target = getClosestPlayer()
+if target then sendReport(target.Name, "Fly/Speed Hack") else sendReport("Unknown", "Fly/Speed Hack") end
+end)
+
+createButton("Report ESP/Wallhack", 95, function()
+local target = getClosestPlayer()
+if target then sendReport(target.Name, "ESP/Wallhack") else sendReport("Unknown", "ESP/Wallhack") end
+end)
+
+createButton("Report AimBot/Trigger", 140, function()
+local target = getClosestPlayer()
+if target then sendReport(target.Name, "AimBot/Trigger") else sendReport("Unknown", "AimBot/Trigger") end
+end)
+
+createButton("Report Exploit/Injector", 185, function()
+local target = getClosestPlayer()
+if target then sendReport(target.Name, "Exploit/Injector") else sendReport("Unknown", "Exploit/Injector") end
+end)
+
+createButton("Report Infinite Yield", 230, function()
+local target = getClosestPlayer()
+if target then sendReport(target.Name, "Infinite Yield") else sendReport("Unknown", "Infinite Yield") end
+end)
+
+game:GetService("Players").LocalPlayer.Chatted:Connect(function(msg)
+if string.sub(msg, 1, 8) == "/report " then
+local parts = {}
+for w in string.gmatch(msg, "%S+") do table.insert(parts, w) end
+if #parts >= 3 then
+local targetName = parts[2]
+local typeStr = table.concat(parts, " ", 3)
+sendReport(targetName, typeStr)
+end
+end
+end)
